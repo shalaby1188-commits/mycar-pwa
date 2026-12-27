@@ -1,0 +1,1300 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#2563eb">
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/svg+xml" href="./icon.svg">
+  <title>سيارتي — My Car V6.5 PWA</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    :root {
+      --bg-primary: #ffffff;
+      --bg-secondary: #f3f4f6;
+      --text-primary: #1f2937;
+      --text-secondary: #6b7280;
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
+      --ai-color: #7c3aed;
+      --border: #e5e7eb;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --card-shadow: 0 2px 10px rgba(0,0,0,0.06);
+    }
+    [data-theme="dark"] {
+      --bg-primary: #18181b;
+      --bg-secondary: #09090b;
+      --text-primary: #f4f4f5;
+      --text-secondary: #a1a1aa;
+      --accent: #3b82f6;
+      --accent-hover: #60a5fa;
+      --ai-color: #8b5cf6;
+      --border: #27272a;
+      --card-shadow: 0 2px 10px rgba(0,0,0,0.3);
+    }
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: var(--bg-secondary);
+      color: var(--text-primary);
+      transition: background-color 0.3s, color 0.3s;
+      padding-bottom: 85px;
+    }
+    .header {
+      background-color: var(--bg-primary);
+      padding: 14px 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: var(--card-shadow);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      border-bottom: 1px solid var(--border);
+      gap: 8px;
+    }
+    .header-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 1.1em;
+      font-weight: 700;
+    }
+    .badge-v {
+      background: linear-gradient(135deg, var(--accent), var(--ai-color));
+      color: #fff;
+      font-size: 0.7em;
+      padding: 2px 8px;
+      border-radius: 12px;
+    }
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .save-indicator {
+      font-size: 0.75em;
+      color: var(--success);
+      background: rgba(16, 185, 129, 0.1);
+      padding: 4px 8px;
+      border-radius: 8px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .icon-btn {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border);
+      font-size: 1.1em;
+      cursor: pointer;
+      color: var(--text-primary);
+      padding: 6px 10px;
+      border-radius: 8px;
+      transition: 0.2s;
+    }
+    .icon-btn:hover { border-color: var(--accent); }
+    .container {
+      max-width: 820px;
+      margin: 16px auto;
+      padding: 0 14px;
+    }
+    .card {
+      background-color: var(--bg-primary);
+      border-radius: 14px;
+      padding: 18px;
+      margin-bottom: 16px;
+      box-shadow: var(--card-shadow);
+      border: 1px solid var(--border);
+    }
+    .card-title {
+      font-size: 1.05em;
+      font-weight: 700;
+      margin-bottom: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .odo-box { text-align: center; padding: 10px 0; }
+    .odo-number {
+      font-size: 2.6em;
+      font-weight: 800;
+      color: var(--accent);
+      letter-spacing: 1px;
+      margin: 8px 0;
+    }
+    .odo-inline-update {
+      display: flex;
+      gap: 8px;
+      max-width: 340px;
+      margin: 12px auto 0;
+    }
+    .odo-inline-update input {
+      flex: 1;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--bg-secondary);
+      color: var(--text-primary);
+      font-size: 1em;
+      text-align: center;
+    }
+    .btn {
+      padding: 10px 16px;
+      border: none;
+      border-radius: 8px;
+      font-size: 0.95em;
+      cursor: pointer;
+      font-weight: 600;
+      transition: 0.2s;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .btn-primary { background-color: var(--accent); color: white; }
+    .btn-primary:hover { background-color: var(--accent-hover); }
+    .btn-ai {
+      background: linear-gradient(135deg, var(--accent), var(--ai-color));
+      color: white;
+    }
+    .btn-ai:hover { opacity: 0.92; }
+    .btn-secondary {
+      background-color: var(--bg-secondary);
+      color: var(--text-primary);
+      border: 1px solid var(--border);
+    }
+    .btn-secondary:hover { border-color: var(--accent); }
+    .btn-danger { background-color: var(--danger); color: white; padding: 6px 10px; font-size: 0.8em; }
+    .quick-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 16px;
+    }
+    .tracker-item {
+      background: var(--bg-secondary);
+      border-radius: 10px;
+      padding: 14px;
+      margin-bottom: 12px;
+      border-right: 5px solid var(--success);
+    }
+    .tracker-item.status-warning {
+      border-right-color: var(--warning);
+      background: rgba(245, 158, 11, 0.08);
+    }
+    .tracker-item.status-danger {
+      border-right-color: var(--danger);
+      background: rgba(239, 68, 68, 0.08);
+    }
+    .tracker-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+    .tracker-name { font-weight: 700; font-size: 1em; }
+    .tracker-badge {
+      font-size: 0.78em;
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-weight: 700;
+    }
+    .badge-ok { background: rgba(16, 185, 129, 0.15); color: var(--success); }
+    .badge-warn { background: rgba(245, 158, 11, 0.2); color: var(--warning); }
+    .badge-dang { background: rgba(239, 68, 68, 0.2); color: var(--danger); }
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      background: var(--border);
+      border-radius: 4px;
+      overflow: hidden;
+      margin: 8px 0;
+    }
+    .progress-bar-fill { height: 100%; transition: width 0.4s ease; }
+    .tracker-details {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.82em;
+      color: var(--text-secondary);
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .bottom-nav {
+      position: fixed;
+      bottom: 0; left: 0; right: 0;
+      background: var(--bg-primary);
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-around;
+      padding: 8px 4px;
+      z-index: 100;
+      box-shadow: 0 -2px 10px rgba(0,0,0,0.05);
+    }
+    .nav-item {
+      background: none;
+      border: none;
+      color: var(--text-secondary);
+      font-size: 0.78em;
+      font-weight: 600;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+      padding: 4px 8px;
+      border-radius: 8px;
+      flex: 1;
+    }
+    .nav-item span.nav-icon { font-size: 1.4em; }
+    .nav-item.active { color: var(--accent); background: rgba(37, 99, 235, 0.08); }
+    .tab-section { display: none; }
+    .tab-section.active { display: block; }
+    .search-bar {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+    .search-bar input, .search-bar select {
+      padding: 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--bg-secondary);
+      color: var(--text-primary);
+    }
+    .search-bar input { flex: 1; min-width: 160px; }
+    .record-card {
+      background: var(--bg-secondary);
+      padding: 14px;
+      border-radius: 10px;
+      margin-bottom: 10px;
+      border-right: 4px solid var(--accent);
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+    .record-meta { font-size: 0.84em; color: var(--text-secondary); margin-top: 4px; line-height: 1.5; }
+    .invoice-thumb {
+      width: 60px;
+      height: 60px;
+      object-fit: cover;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      cursor: pointer;
+      margin-top: 8px;
+    }
+    .invoices-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      gap: 12px;
+    }
+    .invoice-box {
+      background: var(--bg-secondary);
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+    .invoice-box img {
+      width: 100%;
+      height: 140px;
+      object-fit: cover;
+      cursor: pointer;
+    }
+    .invoice-box-info { padding: 8px; font-size: 0.8em; }
+    .modal {
+      display: none;
+      position: fixed;
+      top: 0; left: 0; width: 100%; height: 100%;
+      background: rgba(0,0,0,0.6);
+      justify-content: center;
+      align-items: center;
+      z-index: 200;
+      padding: 12px;
+    }
+    .modal-content {
+      background: var(--bg-primary);
+      padding: 20px;
+      border-radius: 14px;
+      width: 100%;
+      max-width: 500px;
+      max-height: 92vh;
+      overflow-y: auto;
+    }
+    .form-group { margin-bottom: 12px; }
+    .form-group label { display: block; margin-bottom: 5px; font-size: 0.9em; font-weight: 600; }
+    .form-group input, .form-group select, .form-group textarea {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--bg-secondary);
+      color: var(--text-primary);
+      font-size: 0.95em;
+    }
+    .preset-pills {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: 6px;
+    }
+    .pill {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border);
+      padding: 4px 10px;
+      border-radius: 16px;
+      font-size: 0.8em;
+      cursor: pointer;
+    }
+    .pill:hover { border-color: var(--accent); color: var(--accent); }
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+      gap: 10px;
+    }
+    .summary-box {
+      background: var(--bg-secondary);
+      padding: 12px;
+      border-radius: 10px;
+      text-align: center;
+    }
+    .alert-banner {
+      background: rgba(239, 68, 68, 0.12);
+      border: 1px solid var(--danger);
+      color: var(--danger);
+      padding: 12px 14px;
+      border-radius: 10px;
+      margin-bottom: 14px;
+      font-size: 0.9em;
+      font-weight: 600;
+      display: none;
+    }
+    .ai-box {
+      background: rgba(124, 58, 237, 0.07);
+      border: 1px dashed var(--ai-color);
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 14px;
+    }
+    .ai-extracted-item {
+      background: var(--bg-primary);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+      margin-bottom: 8px;
+    }
+    .ai-question-box {
+      background: rgba(245, 158, 11, 0.15);
+      border: 1px solid var(--warning);
+      padding: 8px;
+      border-radius: 6px;
+      margin-top: 8px;
+      font-size: 0.85em;
+    }
+    .loader {
+      display: inline-block;
+      width: 16px;
+      height: 16px;
+      border: 2px solid #fff;
+      border-bottom-color: transparent;
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+    }
+    @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+  </style>
+</head>
+<body>
+
+  <header class="header">
+    <div class="header-title">
+      🚗 سيارتي <span class="badge-v">V6.5 PWA</span>
+    </div>
+    <div class="header-actions">
+      <span class="save-indicator" id="saveStatus">✓ محفوظ</span>
+      <button class="icon-btn" onclick="toggleTheme()" title="تبديل المظهر">◐</button>
+    </div>
+  </header>
+
+  <div class="container">
+    <div id="topAlertBanner" class="alert-banner"></div>
+
+    <!-- التبويب 1: الرئيسية -->
+    <section id="tab-home" class="tab-section active">
+      <div class="card odo-box">
+        <div style="font-size: 0.9em; color: var(--text-secondary);">قراءة العداد الحالية</div>
+        <div class="odo-number"><span id="odoDisplay">0</span> <span style="font-size: 0.45em;">كم</span></div>
+
+        <div class="odo-inline-update">
+          <input type="number" id="quickOdoInput" placeholder="أدخل القراءة الجديدة">
+          <button class="btn btn-primary" onclick="quickUpdateOdo()">تحديث</button>
+        </div>
+
+        <div class="quick-grid">
+          <button class="btn btn-primary" onclick="openRecordModal()">＋ تسجيل صيانة</button>
+          <button class="btn btn-ai" onclick="openAiScanModal()">✨ مسح فاتورة بالذكاء الاصطناعي</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>⏱️ الصيانات القادمة (مرتبة من الأقرب)</span>
+          <span style="font-size: 0.78em; color: var(--text-secondary);">تنبيه آخر <span id="lblThreshold">1,000</span> كم</span>
+        </div>
+        <div id="trackersList"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>💰 ملخص المصاريف</span>
+          <span style="color: var(--accent);" id="grandTotalText">0 ج.م</span>
+        </div>
+        <div class="summary-grid" id="homeSummaryGrid"></div>
+      </div>
+    </section>
+
+    <!-- التبويب 2: الأقسام -->
+    <section id="tab-categories" class="tab-section">
+      <div class="card">
+        <div class="card-title">🗂️ الأقسام والبنود حسب التصنيف</div>
+        <div id="categoriesOverview"></div>
+      </div>
+    </section>
+
+    <!-- التبويب 3: سجل الصيانة -->
+    <section id="tab-records" class="tab-section">
+      <div class="card">
+        <div class="card-title">
+          <span>📋 سجل الصيانة الكامل</span>
+          <button class="btn btn-primary" style="padding: 6px 12px; font-size: 0.85em;" onclick="openRecordModal()">＋ جديد</button>
+        </div>
+        <div class="search-bar">
+          <input type="text" id="searchInput" placeholder="ابحث باسم البند أو ملاحظة..." onkeyup="renderRecords()">
+          <select id="filterCat" onchange="renderRecords()">
+            <option value="all">كل الأقسام</option>
+            <option value="زيوت وفلاتر">زيوت وفلاتر</option>
+            <option value="ميكانيكا">ميكانيكا</option>
+            <option value="كهرباء وإضاءة">كهرباء وإضاءة</option>
+            <option value="إطارات وعفشة">إطارات وعفشة</option>
+            <option value="أخرى">أخرى</option>
+          </select>
+        </div>
+        <div id="recordsList"></div>
+      </div>
+    </section>
+
+    <!-- التبويب 4: الفواتير -->
+    <section id="tab-invoices" class="tab-section">
+      <div class="card">
+        <div class="card-title">
+          <span>🧾 أرشيف صور الفواتير</span>
+          <button class="btn btn-ai" style="padding: 6px 12px; font-size: 0.85em;" onclick="openAiScanModal()">✨ مسح فاتورة</button>
+        </div>
+        <div id="invoicesGallery" class="invoices-grid"></div>
+      </div>
+    </section>
+
+    <!-- التبويب 5: الإعدادات والنسخ -->
+    <section id="tab-backup" class="tab-section">
+      <div class="card" style="border-color: var(--accent);">
+        <div class="card-title">☁️ المزامنة السحابية (Google Drive)</div>
+        <p id="cloudSyncStatus" style="font-size: 0.85em; color: var(--text-secondary); margin-bottom: 12px; line-height: 1.6;">
+          المجلد المستهدف: <b>MyCar_App_Backups</b> — لم تتم المزامنة بعد.
+        </p>
+        <div style="display: flex; flex-direction: column; gap: 10px;">
+          <button class="btn btn-primary" id="btnCloudSync" onclick="syncToDrive()">☁️ مزامنة الآن مع Google Drive</button>
+          <button class="btn btn-secondary" id="btnCloudRestore" onclick="restoreFromDrive()">⬇️ استرجاع آخر نسخة من Google Drive</button>
+        </div>
+      </div>
+
+      <div class="card" style="border-color: var(--ai-color);">
+        <div class="card-title">🤖 إعداد ربط الذكاء الاصطناعي (Google Gemini API)</div>
+        <p style="font-size: 0.85em; color: var(--text-secondary); margin-bottom: 12px; line-height: 1.6;">
+          أدخل مفتاح <b>Gemini API Key</b> لتفعيل القراءة التلقائية للفواتير. يتم حفظ المفتاح على جهازك فقط.
+        </p>
+        <div class="form-group">
+          <label>مفتاح Google Gemini API Key</label>
+          <input type="password" id="apiKeyInput" placeholder="ألصق المفتاح هنا (AIza...)" onchange="saveApiKey()">
+        </div>
+        <div class="form-group">
+          <label>نموذج الذكاء الاصطناعي</label>
+          <select id="aiModelSelect" onchange="saveAiModel()">
+            <option value="gemini-2.5-flash">gemini-2.5-flash (موصى به)</option>
+            <option value="gemini-2.5-flash-lite">gemini-2.5-flash-lite</option>
+          </select>
+        </div>
+        <div id="apiKeyStatus" style="font-size: 0.82em; margin-top: 6px;"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">💾 النسخ الاحتياطي المحلي</div>
+        <label style="display:flex; align-items:center; gap:8px; margin-bottom:14px; font-size:0.9em; cursor:pointer;">
+          <input type="checkbox" id="autoBackupCheckbox" checked onchange="saveAutoBackupPref()" style="width:18px; height:18px;">
+          <span>مزامنة تلقائية مع Google Drive عند حفظ أي صيانة جديدة</span>
+        </label>
+        <div style="display: flex; flex-direction: column; gap: 10px;">
+          <button class="btn btn-primary" onclick="exportBackup()">💾 حفظ نسخة احتياطية JSON (تصدير)</button>
+          <button class="btn btn-secondary" onclick="document.getElementById('importInput').click()">📂 استرجاع ملف JSON محلي</button>
+          <input type="file" id="importInput" accept=".json" style="display: none;" onchange="importBackup(event)">
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">⚙️ إعدادات السيارة والتنبيهات</div>
+        <div class="form-group">
+          <label>اسم السيارة / الموديل</label>
+          <input type="text" id="carNameInput" placeholder="مثال: هيونداي ماتريكس 2005" onchange="saveCarName()">
+        </div>
+        <div class="form-group">
+          <label>مسافة التنبيه المبكر (كم)</label>
+          <input type="number" id="alertThresholdInput" value="1000" onchange="saveThreshold()">
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- شريط التنقل السفلي -->
+  <nav class="bottom-nav">
+    <button class="nav-item active" onclick="switchTab('home', this)">
+      <span class="nav-icon">🏠</span><span>الرئيسية</span>
+    </button>
+    <button class="nav-item" onclick="switchTab('categories', this)">
+      <span class="nav-icon">🗂️</span><span>الأقسام</span>
+    </button>
+    <button class="nav-item" onclick="switchTab('records', this)">
+      <span class="nav-icon">📋</span><span>السجل</span>
+    </button>
+    <button class="nav-item" onclick="switchTab('invoices', this)">
+      <span class="nav-icon">📄</span><span>الفواتير</span>
+    </button>
+    <button class="nav-item" onclick="switchTab('backup', this)">
+      <span class="nav-icon">⚙️</span><span>الإعدادات</span>
+    </button>
+  </nav>
+
+  <!-- نافذة مسح الفاتورة بالذكاء الاصطناعي -->
+  <div id="aiScanModal" class="modal">
+    <div class="modal-content">
+      <div class="card-title">
+        <span>✨ قراءة الفاتورة بالذكاء الاصطناعي</span>
+        <button class="icon-btn" onclick="closeAiScanModal()">✕</button>
+      </div>
+
+      <div id="noApiWarning" class="ai-box" style="display:none; border-color: var(--danger); background: rgba(239,68,68,0.08);">
+        ⚠️ لم تقم بإضافة مفتاح <b>Google Gemini API</b> بعد! اذهب إلى تبويب <b>"الإعدادات ⚙️"</b> في الأسفل وألصق المفتاح أولاً.
+      </div>
+
+      <div class="form-group">
+        <label>اختر صورة الفاتورة أو التقطها بالكاميرا</label>
+        <input type="file" id="aiInvoiceFile" accept="image/*" onchange="handleAiImageUpload(event)">
+        <img id="aiImgPreview" style="display:none; width:100%; max-height:180px; object-fit:contain; margin-top:10px; border-radius:8px; border:1px solid var(--border);">
+      </div>
+
+      <button id="btnAnalyzeInvoice" class="btn btn-ai" style="width:100%;" onclick="analyzeInvoiceWithGemini()" disabled>
+        🔍 تحليل الفاتورة واستخراج البنود
+      </button>
+
+      <div id="aiResultsContainer" style="margin-top: 16px; display: none;">
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px;">
+          <div class="form-group" style="margin:0;">
+            <label>تاريخ الفاتورة</label>
+            <input type="date" id="aiExtractedDate">
+          </div>
+          <div class="form-group" style="margin:0;">
+            <label>قراءة العداد (كم)</label>
+            <input type="number" id="aiExtractedOdo">
+          </div>
+        </div>
+
+        <label style="font-size: 0.9em; font-weight: 700; display:block; margin-bottom:8px;">البنود المستخرجة (راجعها وعدّلها إن لزم):</label>
+        <div id="aiExtractedItemsList"></div>
+
+        <button class="btn btn-primary" style="width:100%; margin-top:10px;" onclick="confirmAndSaveAiItems()">
+          ✅ اعتماد وحفظ جميع البنود + مزامنة Drive
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- نافذة التسجيل اليدوي -->
+  <div id="recordModal" class="modal">
+    <div class="modal-content">
+      <div class="card-title">
+        <span>＋ تسجيل صيانة يدوياً</span>
+        <button class="icon-btn" onclick="closeRecordModal()">✕</button>
+      </div>
+
+      <div class="form-group">
+        <label>اسم البند / الصيانة *</label>
+        <input type="text" id="recTitle" placeholder="مثال: تغيير زيت موتور">
+        <div class="preset-pills">
+          <span class="pill" onclick="fillPreset('زيت موتور', 'زيوت وفلاتر', 5000)">زيت موتور (5000 كم)</span>
+          <span class="pill" onclick="fillPreset('زيت فتيس', 'زيوت وفلاتر', 40000)">زيت فتيس (40000 كم)</span>
+          <span class="pill" onclick="fillPreset('فلتر هواء', 'زيوت وفلاتر', 15000)">فلتر هواء (15000 كم)</span>
+          <span class="pill" onclick="fillPreset('تيل فرامل', 'إطارات وعفشة', 30000)">تيل فرامل (30000 كم)</span>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>القسم</label>
+        <select id="recCategory">
+          <option value="زيوت وفلاتر">زيوت وفلاتر</option>
+          <option value="ميكانيكا">ميكانيكا</option>
+          <option value="كهرباء وإضاءة">كهرباء وإضاءة</option>
+          <option value="إطارات وعفشة">إطارات وعفشة</option>
+          <option value="أخرى">أخرى</option>
+        </select>
+      </div>
+
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+        <div class="form-group">
+          <label>قراءة العداد وقت التغيير *</label>
+          <input type="number" id="recOdo">
+        </div>
+        <div class="form-group">
+          <label>العمر الافتراضي (كم)</label>
+          <input type="number" id="recLifespan" placeholder="مثال: 5000">
+        </div>
+      </div>
+
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+        <div class="form-group">
+          <label>التكلفة (ج.م)</label>
+          <input type="number" id="recCost" placeholder="0">
+        </div>
+        <div class="form-group">
+          <label>التاريخ</label>
+          <input type="date" id="recDate">
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>📄 إرفاق صورة الفاتورة (اختياري)</label>
+        <input type="file" id="recImage" accept="image/*" onchange="previewManualImage(event)">
+        <img id="imgPreview" style="display:none; width:100%; max-height:140px; object-fit:contain; margin-top:8px; border-radius:8px;">
+      </div>
+
+      <div class="form-group">
+        <label>ملاحظات</label>
+        <textarea id="recNotes" rows="2"></textarea>
+      </div>
+
+      <div style="display: flex; gap: 10px; justify-content: flex-end; margin-top: 14px;">
+        <button class="btn btn-secondary" onclick="closeRecordModal()">إلغاء</button>
+        <button class="btn btn-primary" onclick="saveManualRecord()">حفظ + مزامنة Drive</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- نافذة عرض الصورة بالحجم الكامل -->
+  <div id="imageViewerModal" class="modal" onclick="this.style.display='none'">
+    <div class="modal-content" style="text-align: center; background: transparent; box-shadow: none;">
+      <img id="fullImageDisplay" style="max-width: 100%; max-height: 85vh; border-radius: 10px;">
+    </div>
+  </div>
+
+  <script>
+    const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwzBphvWJMNvBbTyfCSI-Nfpd9iHNfq_n6e_riLnzhnzyCDC6G72BEYMtkKIADUVlWW/exec';
+
+    let data = {
+      carName: '',
+      odometer: 0,
+      alertThreshold: 1000,
+      theme: 'light',
+      geminiApiKey: '',
+      aiModel: 'gemini-2.5-flash',
+      autoBackupOnSave: true,
+      records: []
+    };
+
+    let manualBase64Image = null;
+    let aiBase64Image = null;
+    let aiExtractedItems = [];
+
+    window.onload = function() {
+      const saved = localStorage.getItem('myCarData_V6');
+      if (saved) {
+        try { data = { ...data, ...JSON.parse(saved) }; } catch(e) {}
+      }
+      if (!data.aiModel) data.aiModel = 'gemini-2.5-flash';
+      if (typeof data.autoBackupOnSave === 'undefined') data.autoBackupOnSave = true;
+
+      document.getElementById('carNameInput').value = data.carName || '';
+      document.getElementById('alertThresholdInput').value = data.alertThreshold || 1000;
+      document.getElementById('apiKeyInput').value = data.geminiApiKey || '';
+      document.getElementById('aiModelSelect').value = data.aiModel;
+      document.getElementById('autoBackupCheckbox').checked = data.autoBackupOnSave;
+
+      updateApiStatusUI();
+      applyTheme();
+      renderAll();
+      registerServiceWorker();
+    };
+
+    function registerServiceWorker() {
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      }
+    }
+
+    function setSyncStatus(text, colorVar = 'var(--success)') {
+      const ind = document.getElementById('saveStatus');
+      const cloudEl = document.getElementById('cloudSyncStatus');
+      ind.textContent = text;
+      ind.style.color = colorVar;
+      if (cloudEl) cloudEl.textContent = text;
+    }
+
+    function saveData(triggerSync = false) {
+      try {
+        localStorage.setItem('myCarData_V6', JSON.stringify(data));
+        setSyncStatus('✓ محفوظ محلياً', 'var(--success)');
+      } catch (e) {
+        alert('⚠️ مساحة التخزين ممتلئة. صدّر نسخة JSON واحذف الصور القديمة.');
+      }
+      renderAll();
+      if (triggerSync && data.autoBackupOnSave) {
+        syncToDrive(true);
+      }
+    }
+
+    async function syncToDrive(silent = false) {
+      setSyncStatus('⏳ جاري المزامنة...', 'var(--warning)');
+      try {
+        const res = await fetch(APPS_SCRIPT_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ data })
+        });
+        const text = await res.text();
+        let json = null;
+        try { json = JSON.parse(text); } catch (e) {}
+
+        if (json && json.ok) {
+          const stamp = new Date().toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' });
+          setSyncStatus(`☁️ تمت المزامنة (${stamp})`, 'var(--success)');
+          if (!silent) alert('✅ تم حفظ النسخة الاحتياطية في مجلد MyCar_App_Backups بنجاح.');
+        } else {
+          throw new Error((json && json.error) || 'استجابة غير متوقعة من Apps Script');
+        }
+      } catch (err) {
+        setSyncStatus('⚠️ فشل المزامنة', 'var(--danger)');
+        if (!silent) alert('❌ تعذر المزامنة مع Google Drive: ' + err.message);
+      }
+    }
+
+    async function restoreFromDrive() {
+      setSyncStatus('⏳ جاري الاسترجاع...', 'var(--warning)');
+      try {
+        const res = await fetch(APPS_SCRIPT_URL, { method: 'GET' });
+        const json = await res.json();
+        if (!json.ok || !json.data) {
+          throw new Error(json.error || 'لا توجد نسخة محفوظة على Drive');
+        }
+        data = { ...data, ...json.data };
+        saveData(false);
+        applyTheme();
+        document.getElementById('carNameInput').value = data.carName || '';
+        document.getElementById('alertThresholdInput').value = data.alertThreshold || 1000;
+        document.getElementById('apiKeyInput').value = data.geminiApiKey || '';
+        document.getElementById('aiModelSelect').value = data.aiModel || 'gemini-2.5-flash';
+        document.getElementById('autoBackupCheckbox').checked = Boolean(data.autoBackupOnSave);
+        updateApiStatusUI();
+        setSyncStatus('☁️ تم الاسترجاع من Drive', 'var(--success)');
+        alert('✅ تم استرجاع آخر نسخة من Google Drive بنجاح.');
+      } catch (err) {
+        setSyncStatus('⚠️ فشل الاسترجاع', 'var(--danger)');
+        alert('❌ تعذر الاسترجاع: ' + err.message);
+      }
+    }
+
+    function saveApiKey() {
+      data.geminiApiKey = document.getElementById('apiKeyInput').value.trim();
+      saveData(false);
+      updateApiStatusUI();
+    }
+
+    function saveAiModel() {
+      data.aiModel = document.getElementById('aiModelSelect').value;
+      saveData(false);
+    }
+
+    function saveAutoBackupPref() {
+      data.autoBackupOnSave = document.getElementById('autoBackupCheckbox').checked;
+      saveData(false);
+    }
+
+    function updateApiStatusUI() {
+      const st = document.getElementById('apiKeyStatus');
+      if (data.geminiApiKey && data.geminiApiKey.length > 10) {
+        st.innerHTML = '<span style="color:var(--success);">✅ المفتاح محفوظ وجاهز للاستخدام</span>';
+      } else {
+        st.innerHTML = '<span style="color:var(--text-secondary);">لم يتم إدخال مفتاح بعد</span>';
+      }
+    }
+
+    function switchTab(tabId, btn) {
+      document.querySelectorAll('.tab-section').forEach(s => s.classList.remove('active'));
+      document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
+      document.getElementById('tab-' + tabId).classList.add('active');
+      btn.classList.add('active');
+    }
+
+    function quickUpdateOdo() {
+      const input = document.getElementById('quickOdoInput');
+      const val = Number(input.value);
+      if (!input.value || val < 0) return;
+      if (val < data.odometer && !confirm('القراءة المدخلة أقل من الحالية! هل أنت متأكد؟')) return;
+      data.odometer = val;
+      input.value = '';
+      saveData(true);
+    }
+
+    function openAiScanModal() {
+      document.getElementById('aiScanModal').style.display = 'flex';
+      document.getElementById('aiResultsContainer').style.display = 'none';
+      document.getElementById('aiImgPreview').style.display = 'none';
+      document.getElementById('aiInvoiceFile').value = '';
+      document.getElementById('btnAnalyzeInvoice').disabled = true;
+      aiBase64Image = null;
+      aiExtractedItems = [];
+      document.getElementById('noApiWarning').style.display = data.geminiApiKey ? 'none' : 'block';
+    }
+
+    function closeAiScanModal() {
+      document.getElementById('aiScanModal').style.display = 'none';
+    }
+
+    function handleAiImageUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const img = new Image();
+        img.onload = function() {
+          const canvas = document.createElement('canvas');
+          const maxW = 1000;
+          const scale = Math.min(1, maxW / img.width);
+          canvas.width = img.width * scale;
+          canvas.height = img.height * scale;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          aiBase64Image = canvas.toDataURL('image/jpeg', 0.8);
+          const prev = document.getElementById('aiImgPreview');
+          prev.src = aiBase64Image;
+          prev.style.display = 'block';
+          document.getElementById('btnAnalyzeInvoice').disabled = !data.geminiApiKey;
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    async function analyzeInvoiceWithGemini() {
+      if (!data.geminiApiKey || !aiBase64Image) return;
+      const btn = document.getElementById('btnAnalyzeInvoice');
+      btn.disabled = true;
+      btn.innerHTML = '<span class="loader"></span> جاري قراءة وتحليل الفاتورة...';
+
+      const base64Data = aiBase64Image.split(',')[1];
+      const promptText = `أنت مساعد ذكي لتطبيق صيانة سيارات. حلل صورة الفاتورة المرفقة واستخرج كافة بنود الصيانة أو قطع الغيار الموجودة بها.
+أرجع النتيجة بصيغة JSON فقط بدون أي نص إضافي أو علامات markdown، بالهيكل التالي:
+{
+  "date": "YYYY-MM-DD أو فارغ إذا لم يوجد",
+  "odometer": رقم العداد إن وجد في الفاتورة أو null,
+  "items": [
+    {
+      "title": "اسم البند واضحاً بالعربية",
+      "category": "اختر بدقة واحدة فقط من: زيوت وفلاتر | ميكانيكا | كهرباء وإضاءة | إطارات وعفشة | أخرى",
+      "cost": السعر كرقم فقط (أو 0),
+      "suggested_lifespan": العمر الافتراضي المقترح بالكيلومتر (أو 0),
+      "is_ambiguous": false,
+      "clarification_question": "",
+      "suggested_options": []
+    }
+  ]
+}`;
+
+      const modelName = data.aiModel || 'gemini-2.5-flash';
+      try {
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelName)}:generateContent?key=${encodeURIComponent(data.geminiApiKey)}`;
+        const response = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{
+              parts: [
+                { text: promptText },
+                { inlineData: { mimeType: 'image/jpeg', data: base64Data } }
+              ]
+            }],
+            generationConfig: { responseMimeType: 'application/json' }
+          })
+        });
+        const result = await response.json();
+        if (result.error) throw new Error(result.error.message || 'خطأ من خادم جوجل');
+
+        let rawText = result.candidates[0].content.parts[0].text;
+        rawText = rawText.replace(/```json/gi, '').replace(/```/g, '').trim();
+        const parsed = JSON.parse(rawText);
+
+        document.getElementById('aiExtractedDate').value = parsed.date || new Date().toISOString().split('T')[0];
+        document.getElementById('aiExtractedOdo').value = parsed.odometer || data.odometer || '';
+        aiExtractedItems = parsed.items || [];
+
+        renderAiExtractedItems();
+        document.getElementById('aiResultsContainer').style.display = 'block';
+      } catch (err) {
+        alert('❌ تعذر تحليل الفاتورة: ' + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = '🔍 إعادة تحليل الفاتورة';
+      }
+    }
+
+    function renderAiExtractedItems() {
+      const container = document.getElementById('aiExtractedItemsList');
+      if (!aiExtractedItems.length) {
+        container.innerHTML = '<p style="color:var(--danger); font-size:0.9em;">لم يتم العثور على بنود واضحة.</p>';
+        return;
+      }
+      const cats = ['زيوت وفلاتر', 'ميكانيكا', 'كهرباء وإضاءة', 'إطارات وعفشة', 'أخرى'];
+      container.innerHTML = aiExtractedItems.map((item, idx) => `
+        <div class="ai-extracted-item">
+          <div style="display:flex; justify-content:space-between; gap:8px; margin-bottom:6px;">
+            <input type="text" value="${item.title}" onchange="aiExtractedItems[${idx}].title = this.value" style="font-weight:700; padding:6px; border:1px solid var(--border); border-radius:6px; flex:1; background:var(--bg-secondary); color:var(--text-primary);">
+            <button class="btn btn-danger" onclick="removeAiItem(${idx})">✕</button>
+          </div>
+          <div style="display:grid; grid-template-columns: 1fr 1fr 1fr; gap:6px; font-size:0.85em;">
+            <div>
+              <span style="color:var(--text-secondary);">القسم:</span>
+              <select onchange="aiExtractedItems[${idx}].category = this.value" style="width:100%; padding:5px; border-radius:6px; background:var(--bg-secondary); color:var(--text-primary); border:1px solid var(--border);">
+                ${cats.map(c => `<option value="${c}" ${item.category === c ? 'selected' : ''}>${c}</option>`).join('')}
+              </select>
+            </div>
+            <div>
+              <span style="color:var(--text-secondary);">التكلفة:</span>
+              <input type="number" value="${item.cost || 0}" onchange="aiExtractedItems[${idx}].cost = Number(this.value)" style="width:100%; padding:5px; border-radius:6px; background:var(--bg-secondary); color:var(--text-primary); border:1px solid var(--border);">
+            </div>
+            <div>
+              <span style="color:var(--text-secondary);">العمر (كم):</span>
+              <input type="number" value="${item.suggested_lifespan || 0}" onchange="aiExtractedItems[${idx}].suggested_lifespan = Number(this.value)" style="width:100%; padding:5px; border-radius:6px; background:var(--bg-secondary); color:var(--text-primary); border:1px solid var(--border);">
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function removeAiItem(idx) {
+      aiExtractedItems.splice(idx, 1);
+      renderAiExtractedItems();
+    }
+
+    function confirmAndSaveAiItems() {
+      if (!aiExtractedItems.length) return;
+      const date = document.getElementById('aiExtractedDate').value;
+      const odo = Number(document.getElementById('aiExtractedOdo').value) || data.odometer;
+      aiExtractedItems.forEach((item, index) => {
+        data.records.push({
+          id: Date.now() + index,
+          title: item.title,
+          category: item.category,
+          odometer: odo,
+          lifespan: Number(item.suggested_lifespan) || 0,
+          cost: Number(item.cost) || 0,
+          date,
+          notes: 'مستخرج تلقائياً من الفاتورة بالذكاء الاصطناعي',
+          image: index === 0 ? aiBase64Image : null
+        });
+      });
+      if (odo > data.odometer) data.odometer = odo;
+      saveData(true);
+      closeAiScanModal();
+    }
+
+    function openRecordModal() {
+      document.getElementById('recTitle').value = '';
+      document.getElementById('recOdo').value = data.odometer || '';
+      document.getElementById('recLifespan').value = '';
+      document.getElementById('recCost').value = '';
+      document.getElementById('recDate').value = new Date().toISOString().split('T')[0];
+      document.getElementById('recNotes').value = '';
+      document.getElementById('recImage').value = '';
+      document.getElementById('imgPreview').style.display = 'none';
+      manualBase64Image = null;
+      document.getElementById('recordModal').style.display = 'flex';
+    }
+
+    function closeRecordModal() {
+      document.getElementById('recordModal').style.display = 'none';
+    }
+
+    function fillPreset(title, cat, lifespan) {
+      document.getElementById('recTitle').value = title;
+      document.getElementById('recCategory').value = cat;
+      document.getElementById('recLifespan').value = lifespan;
+    }
+
+    function previewManualImage(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const img = new Image();
+        img.onload = function() {
+          const canvas = document.createElement('canvas');
+          const maxW = 800;
+          const scale = Math.min(1, maxW / img.width);
+          canvas.width = img.width * scale;
+          canvas.height = img.height * scale;
+          canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+          manualBase64Image = canvas.toDataURL('image/jpeg', 0.7);
+          const prev = document.getElementById('imgPreview');
+          prev.src = manualBase64Image;
+          prev.style.display = 'block';
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function saveManualRecord() {
+      const title = document.getElementById('recTitle').value.trim();
+      const category = document.getElementById('recCategory').value;
+      const odo = Number(document.getElementById('recOdo').value);
+      const lifespan = Number(document.getElementById('recLifespan').value) || 0;
+      const cost = Number(document.getElementById('recCost').value) || 0;
+      const date = document.getElementById('recDate').value;
+      const notes = document.getElementById('recNotes').value.trim();
+      if (!title) { alert('يرجى إدخال اسم البند'); return; }
+
+      data.records.push({
+        id: Date.now(),
+        title, category, odometer: odo, lifespan, cost, date, notes,
+        image: manualBase64Image
+      });
+      if (odo > data.odometer) data.odometer = odo;
+      saveData(true);
+      closeRecordModal();
+    }
+
+    function deleteRecord(id) {
+      if (confirm('هل تريد حذف هذا السجل نهائياً؟')) {
+        data.records = data.records.filter(r => r.id !== id);
+        saveData(true);
+      }
+    }
+
+    function renderAll() {
+      document.getElementById('odoDisplay').textContent = (data.odometer || 0).toLocaleString();
+      document.getElementById('lblThreshold').textContent = (data.alertThreshold || 1000).toLocaleString();
+      renderTrackers();
+      renderSummary();
+      renderCategories();
+      renderRecords();
+      renderInvoices();
+    }
+
+    function renderTrackers() {
+      const container = document.getElementById('trackersList');
+      const banner = document.getElementById('topAlertBanner');
+      const trackedRecords = data.records.filter(r => r.lifespan > 0);
+      if (!trackedRecords.length) {
+        container.innerHTML = '<p style="text-align:center; color:var(--text-secondary); padding:15px;">لم تضف بنوداً بعمر افتراضي بعد.</p>';
+        banner.style.display = 'none';
+        return;
+      }
+      const latestByTitle = {};
+      trackedRecords.forEach(r => {
+        const key = r.title.trim().toLowerCase();
+        if (!latestByTitle[key] || r.odometer > latestByTitle[key].odometer) latestByTitle[key] = r;
+      });
+      const items = Object.values(latestByTitle).map(item => {
+        const driven = Math.max(0, data.odometer - item.odometer);
+        const remaining = item.lifespan - driven;
+        const dueOdo = item.odometer + item.lifespan;
+        const pct = Math.min(100, Math.round((driven / item.lifespan) * 100));
+        return { ...item, driven, remaining, dueOdo, pct };
+      }).sort((a, b) => a.remaining - b.remaining);
+
+      const alerts = [];
+      const threshold = data.alertThreshold || 1000;
+      container.innerHTML = items.map(item => {
+        let statusClass = '', badgeClass = 'badge-ok', barColor = 'var(--success)';
+        let badgeText = `متبقي ${item.remaining.toLocaleString()} كم`;
+        if (item.remaining <= 0) {
+          statusClass = 'status-danger'; badgeClass = 'badge-dang'; barColor = 'var(--danger)';
+          badgeText = `تجاوز الموعد بـ ${Math.abs(item.remaining).toLocaleString()} كم!`;
+          alerts.push(`🚨 ${item.title}: تجاوز موعد التغيير بـ ${Math.abs(item.remaining).toLocaleString()} كم!`);
+        } else if (item.remaining <= threshold) {
+          statusClass = 'status-warning'; badgeClass = 'badge-warn'; barColor = 'var(--warning)';
+          badgeText = `⚠️ اقترب التغيير (باقي ${item.remaining.toLocaleString()} كم)`;
+          alerts.push(`⚠️ ${item.title}: اقترب موعد التغيير (متبقي ${item.remaining.toLocaleString()} كم)`);
+        }
+        return `
+          <div class="tracker-item ${statusClass}">
+            <div class="tracker-header">
+              <span class="tracker-name">${item.title}</span>
+              <span class="tracker-badge ${badgeClass}">${badgeText}</span>
+            </div>
+            <div class="progress-track">
+              <div class="progress-bar-fill" style="width: ${item.pct}%; background: ${barColor};"></div>
+            </div>
+            <div class="tracker-details">
+              <span>استُهلك: <b>${item.driven.toLocaleString()}</b> من ${item.lifespan.toLocaleString()} كم</span>
+              <span>التغيير القادم عند: <b>${item.dueOdo.toLocaleString()}</b> كم</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+      banner.innerHTML = alerts.join('<br>');
+      banner.style.display = alerts.length ? 'block' : 'none';
+    }
+
+    function renderSummary() {
+      const grid = document.getElementById('homeSummaryGrid');
+      const totalEl = document.getElementById('grandTotalText');
+      const cats = ['زيوت وفلاتر', 'ميكانيكا', 'كهرباء وإضاءة', 'إطارات وعفشة', 'أخرى'];
+      let grand = 0;
+      grid.innerHTML = cats.map(c => {
+        const sum = data.records.filter(r => r.category === c).reduce((a, b) => a + (b.cost || 0), 0);
+        grand += sum;
+        return `<div class="summary-box"><div style="font-size:0.8em; color:var(--text-secondary);">${c}</div><div style="font-weight:700; margin-top:4px;">${sum.toLocaleString()} ج.م</div></div>`;
+      }).join('');
+      totalEl.textContent = grand.toLocaleString() + ' ج.م';
+    }
+
+    function renderCategories() {
+      const container = document.getElementById('categoriesOverview');
+      const cats = ['زيوت وفلاتر', 'ميكانيكا', 'كهرباء وإضاءة', 'إطارات وعفشة', 'أخرى'];
+      container.innerHTML = cats.map(c => {
+        const recs = data.records.filter(r => r.category === c);
+        const sum = recs.reduce((a, b) => a + (b.cost || 0), 0);
+        return `
+          <div class="record-card" style="align-items:center;">
+            <div>
+              <h4>${c}</h4>
+              <div class="record-meta">عدد العمليات: ${recs.length} | الإجمالي: ${sum.toLocaleString()} ج.م</div>
+            </div>
+            <button class="btn btn-secondary" style="padding:6px 12px; font-size:0.85em;" onclick="filterByCategory('${c}')">عرض</button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function filterByCategory(cat) {
+      document.getElementById('filterCat').value = cat;
+      switchTab('records', document.querySelectorAll('.nav-item')[2]);
+      renderRecords();
+    }
+
+    function renderRecords() {
+      const list = document.getElementById('recordsList');
+      const q = document.getElementById('searchInput').value.toLowerCase();
+      const cat = document.getElementById('filterCat').value;
+      const filtered = data.records
+        .filter(r => cat === 'all' || r.category === cat)
+        .filter(r => r.title.toLowerCase().includes(q) || (r.notes && r.notes.toLowerCase().includes(q)))
+        .sort((a, b) => b.odometer - a.odometer);
+
+      if (!filtered.length) {
+        list.innerHTML = '<p style="text-align:center; color:var(--text-secondary); padding:20px;">لا توجد سجلات.</p>';
+        return;
+      }
+      list.innerHTML = filtered.map(r => `
+        <div class="record-card">
+          <div style="flex:1;">
+            <h4>${r.title} <span style="font-size:0.8em; color:var(--accent);">(${r.category})</span></h4>
+            <div class="record-meta">
+              📅 ${r.date || '-'} | 🛣️ ${Number(r.odometer || 0).toLocaleString()} كم | 💰 ${Number(r.cost || 0).toLocaleString()} ج.م
+              ${r.lifespan > 0 ? `<br>⏱️ عمر البند: ${r.lifespan.toLocaleString()} كم (التغيير عند ${(Number(r.odometer || 0) + Number(r.lifespan)).toLocaleString()} كم)` : ''}
+              ${r.notes ? `<br>📝 ${r.notes}` : ''}
+            </div>
+            ${r.image ? `<img src="${r.image}" class="invoice-thumb" onclick="viewFullImage('${r.image}')">` : ''}
+          </div>
+          <button class="btn btn-danger" onclick="deleteRecord(${r.id})">حذف</button>
+        </div>
+      `).join('');
+    }
+
+    function renderInvoices() {
+      const gal = document.getElementById('invoicesGallery');
+      const withImg = data.records.filter(r => r.image);
+      if (!withImg.length) {
+        gal.innerHTML = '<p style="text-align:center; color:var(--text-secondary); grid-column:1/-1; padding:20px;">لم تقم برفع أي صور فواتير بعد.</p>';
+        return;
+      }
+      gal.innerHTML = withImg.map(r => `
+        <div class="invoice-box">
+          <img src="${r.image}" onclick="viewFullImage('${r.image}')">
+          <div class="invoice-box-info">
+            <b>${r.title}</b><br>
+            <span style="color:var(--text-secondary);">${r.date || ''} • ${r.cost} ج.م</span>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function viewFullImage(src) {
+      document.getElementById('fullImageDisplay').src = src;
+      document.getElementById('imageViewerModal').style.display = 'flex';
+    }
+
+    function exportBackup() {
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const now = new Date();
+      const stamp = `${now.toISOString().split('T')[0]}_${String(now.getHours()).padStart(2,'0')}-${String(now.getMinutes()).padStart(2,'0')}`;
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `MyCar_V6_Backup_${stamp}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function importBackup(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const imp = JSON.parse(e.target.result);
+          if (imp && Array.isArray(imp.records)) {
+            data = { ...data, ...imp };
+            saveData(true);
+            applyTheme();
+            alert('✅ تم استرجاع النسخة الاحتياطية بنجاح!');
+          } else {
+            alert('❌ ملف غير صالح.');
+          }
+        } catch(err) {
+          alert('❌ خطأ في قراءة الملف.');
+        }
+        event.target.value = '';
+      };
+      reader.readAsText(file);
+    }
+
+    function saveCarName() {
+      data.carName = document.getElementById('carNameInput').value.trim();
+      saveData(false);
+    }
+
+    function saveThreshold() {
+      const val = Number(document.getElementById('alertThresholdInput').value);
+      if (val > 0) { data.alertThreshold = val; saveData(false); }
+    }
+
+    function toggleTheme() {
+      data.theme = data.theme === 'light' ? 'dark' : 'light';
+      applyTheme();
+      saveData(false);
+    }
+
+    function applyTheme() {
+      document.documentElement.setAttribute('data-theme', data.theme || 'light');
+    }
+  </script>
+</body>
+</html>
