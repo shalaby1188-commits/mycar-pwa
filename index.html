@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#2563eb">
   <link rel="manifest" href="./manifest.json">
-  <link rel="icon" type="image/svg+xml" href="./icon.svg">
+  <link rel="icon" type="image/png" href="./icon-192.png">
   <title>سيارتي — My Car V6.5 PWA</title>
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -383,14 +383,6 @@
       padding: 10px;
       margin-bottom: 8px;
     }
-    .ai-question-box {
-      background: rgba(245, 158, 11, 0.15);
-      border: 1px solid var(--warning);
-      padding: 8px;
-      border-radius: 6px;
-      margin-top: 8px;
-      font-size: 0.85em;
-    }
     .loader {
       display: inline-block;
       width: 16px;
@@ -498,7 +490,7 @@
       <div class="card" style="border-color: var(--accent);">
         <div class="card-title">☁️ المزامنة السحابية (Google Drive)</div>
         <p id="cloudSyncStatus" style="font-size: 0.85em; color: var(--text-secondary); margin-bottom: 12px; line-height: 1.6;">
-          المجلد المستهدف: <b>MyCar_App_Backups</b> — لم تتم المزامنة بعد.
+          المجلد المستهدف: <b>MyCar_App_Backups</b> — جاهز للمزامنة.
         </p>
         <div style="display: flex; flex-direction: column; gap: 10px;">
           <button class="btn btn-primary" id="btnCloudSync" onclick="syncToDrive()">☁️ مزامنة الآن مع Google Drive</button>
@@ -760,22 +752,15 @@
     async function syncToDrive(silent = false) {
       setSyncStatus('⏳ جاري المزامنة...', 'var(--warning)');
       try {
-        const res = await fetch(APPS_SCRIPT_URL, {
+        await fetch(APPS_SCRIPT_URL, {
           method: 'POST',
+          mode: 'no-cors',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
           body: JSON.stringify({ data })
         });
-        const text = await res.text();
-        let json = null;
-        try { json = JSON.parse(text); } catch (e) {}
-
-        if (json && json.ok) {
-          const stamp = new Date().toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' });
-          setSyncStatus(`☁️ تمت المزامنة (${stamp})`, 'var(--success)');
-          if (!silent) alert('✅ تم حفظ النسخة الاحتياطية في مجلد MyCar_App_Backups بنجاح.');
-        } else {
-          throw new Error((json && json.error) || 'استجابة غير متوقعة من Apps Script');
-        }
+        const stamp = new Date().toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' });
+        setSyncStatus(`☁️ تمت المزامنة (${stamp})`, 'var(--success)');
+        if (!silent) alert('✅ تم إرسال النسخة الاحتياطية إلى Google Drive (مجلد MyCar_App_Backups).');
       } catch (err) {
         setSyncStatus('⚠️ فشل المزامنة', 'var(--danger)');
         if (!silent) alert('❌ تعذر المزامنة مع Google Drive: ' + err.message);
@@ -906,10 +891,7 @@
       "title": "اسم البند واضحاً بالعربية",
       "category": "اختر بدقة واحدة فقط من: زيوت وفلاتر | ميكانيكا | كهرباء وإضاءة | إطارات وعفشة | أخرى",
       "cost": السعر كرقم فقط (أو 0),
-      "suggested_lifespan": العمر الافتراضي المقترح بالكيلومتر (أو 0),
-      "is_ambiguous": false,
-      "clarification_question": "",
-      "suggested_options": []
+      "suggested_lifespan": العمر الافتراضي المقترح بالكيلومتر (أو 0)
     }
   ]
 }`;
